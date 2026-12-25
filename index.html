@@ -120,6 +120,13 @@ input[type=range]:disabled { opacity: .4; }
 .tog { width: 48px; height: 28px; border-radius: 14px; background: #B9B9C0; padding: 3px; }
 .tog::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 11px; background: #fff; transition: transform .18s var(--ease); }
 .tog[aria-checked=true] { background: var(--ink); } .tog[aria-checked=true]::after { transform: translateX(20px); }
+.shapes { display: flex; justify-content: space-between; }
+.shapes button { width: 56px; height: 56px; border-radius: 16px; background: var(--well); }
+.shapes button[aria-pressed=true] { background: var(--pale); box-shadow: inset 0 0 0 2px var(--ink); }
+.shapes svg { display: block; width: 56px; height: 56px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--well); color: var(--soft); }
+.chips button[aria-pressed=true] { background: var(--ink); color: #fff; font-weight: 600; }
 summary { cursor: pointer; min-height: 24px; }
 pre { font: 13px/20px ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; max-height: 240px; overflow: auto; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -192,15 +199,41 @@ pre { font: 13px/20px ui-monospace, Menlo, Consolas, monospace; white-space: pre
   <div class="ticket">
     <div class="part stack" id="needLink"><b>Свържи ключодържателя, за да го облечеш и настроиш</b><button class="btn" type="button" id="connect2">Свържи</button><p id="linkMsg" role="status" hidden></p></div>
     <div id="controls" hidden>
-      <div class="part stack"><div class="between"><h2 class="mid" id="wearName"></h2><span class="small soft">Облекло</span></div><div class="wear" id="wear"></div><div class="sw" id="body" aria-label="Цвят"></div></div>
+      <div class="part stack"><div class="between"><h2 class="mid" id="wearName"></h2><span class="small soft">Облекло</span></div><div class="wear" id="wear"></div><div class="sw" id="body" aria-label="Цвят"></div><div class="shapes" id="shapes" aria-label="Форма" hidden></div></div>
       <div class="cut"></div>
       <div class="part" style="display:grid;gap:4px">
         <div><div class="between"><label for="bright" style="font-weight:600">Яркост</label><span class="small soft" id="brightPct"></span></div><input id="bright" type="range" min="5" max="100"></div>
         <div class="between set"><b id="lSleep">Сън след</b><span class="pick"><span id="sleepNow"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><select id="sleep" aria-labelledby="lSleep"><option value="0">30 сек</option><option value="1">1 мин</option><option value="2">5 мин</option></select></span></div>
         <div class="between set"><b id="lStyle">Стил</b><span class="pick"><span id="styleNow"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><select id="style" aria-labelledby="lStyle"><option value="0">Шарен</option><option value="1">Червен</option><option value="2">Черен</option><option value="3">Крем</option><option value="4">Розов</option><option value="5">Син</option></select></span></div>
         <div class="between set"><b id="lHints">Подсказки</b><button class="tog" type="button" role="switch" id="hints" aria-labelledby="lHints"></button></div>
-        <button class="btn s q" type="button" id="leave" style="margin-top:12px">Прекъсни връзката</button>
       </div>
+      <div id="more" hidden>
+        <div class="cut"></div>
+        <div class="part" style="display:grid;gap:4px">
+          <h2 class="mid">Начален екран</h2>
+          <div class="between set"><b id="lHome">Показва</b><span class="pick"><span id="homeNow"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><select id="homeIs" aria-labelledby="lHome"></select></span></div>
+          <p class="small soft" id="homeNote" hidden></p>
+        </div>
+        <div class="cut"></div>
+        <div class="part stack">
+          <h2 class="mid">Скрийнсейвър</h2>
+          <div class="chips" id="savers"></div>
+          <p class="small soft" id="saverNote" hidden></p>
+          <div style="display:grid;gap:4px">
+            <div class="between set"><b id="lPhotos">Моите снимки</b><button class="tog" type="button" role="switch" id="photos" aria-labelledby="lPhotos"></button></div>
+            <div class="between set"><b id="lIdle">Тръгва след</b><span class="pick"><span id="idleNow"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><select id="idle" aria-labelledby="lIdle"><option value="15">15 сек</option><option value="30">30 сек</option><option value="60">1 мин</option><option value="120">2 мин</option><option value="300">5 мин</option></select></span></div>
+            <div class="between set"><b id="lStep">Сменя се на</b><span class="pick"><span id="stepNow"></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><select id="step" aria-labelledby="lStep"><option value="4">4 сек</option><option value="7">7 сек</option><option value="15">15 сек</option><option value="30">30 сек</option><option value="60">1 мин</option></select></span></div>
+            <div><div class="between"><label for="dim" style="font-weight:600">Светлина</label><span class="small soft" id="dimPct"></span></div><input id="dim" type="range" min="5" max="100"></div>
+          </div>
+        </div>
+        <div class="cut"></div>
+        <div class="part stack">
+          <h2 class="mid">Меню</h2>
+          <div class="chips" id="tiles"></div>
+          <p class="small soft">Настройки се показва винаги</p>
+        </div>
+      </div>
+      <div class="part" style="padding-top:0"><button class="btn s q" type="button" id="leave" style="width:100%">Прекъсни връзката</button></div>
     </div>
   </div>
   <details class="small" style="padding:16px 12px 0"><summary>Дневник</summary><pre id="log"></pre></details>
@@ -319,6 +352,11 @@ const BODY = [['Розово', 'FF5FB7'], ['Лайм', 'C4F53A'], ['Люляк',
 const PAPER = [['Люляк', 'A888FF'], ['Жълто', 'FFD84D'], ['Розово', 'FF8AD4'], ['Лайм', 'C4F53A'], ['Небе', '62B8FF'], ['Бяло', 'FFFFFF'], ['Мастило', '2B2536']];
 const PAINT = [['Мастило', '17171A'], ['Бяло', 'FFFFFF'], ['Червено', 'FF3D6E'], ['Жълто', 'FFD84D'], ['Мента', '5FE3C0'], ['Небе', '62B8FF'], ['Люляк', 'A888FF']];
 const WEAR = ['Без нищо', 'Капитан', 'Панделка', 'Очила', 'Слушалки', 'Шалче', 'Корона'];
+const FORMS = ['Цвете', 'Звезда', 'Детелина', 'Облак', 'Искра'];
+// the screensaver pictures, by their number in scrPoster(), in the order the page lists them
+const SAVERS = [[3, 'Часовник'], [8, 'Buenos días'], [10, 'Buenas tardes'], [5, 'Buenas noches'], [9, 'Dulces sueños'], [4, 'Hola'], [6, 'Te quiero'], [0, 'Sin prisa'], [7, 'Poco a poco'], [1, 'Buen viaje'], [2, '¡Vamos!']];
+const PHOTOS = 0x1000, HOME_PHOTO = 20;
+const TILES = ['Храна', 'Игри', 'Днес', 'Гардероб', 'Приятели', 'Багаж', 'Паспорт', null, 'Сън'];      // null = Настройки, always there
 const LOOKS = [['Едър', 'Unbounded', 600], ['Обикновен', 'Nunito', 800], ['Ръкописен', 'Caveat', 700], ['Пиксели', 'Pixelify Sans', 500]];
 const MONTHS = ['яну', 'фев', 'март', 'апр', 'май', 'юни', 'юли', 'авг', 'сеп', 'окт', 'ное', 'дек'];
 
@@ -337,6 +375,7 @@ let device = null, cmdChar = null, stateChar = null, dataChar = null, replyChar 
 let busy = Promise.resolve(), job = null, connecting = false, screen = 'home';
 // what is known about the creature; remembered, so the page looks right before it connects too
 let me = kept('about', { shape: 0, acc: 0, rgb: 'FF5FB7', known: false });
+let opt = null;                      // the settings only this page has; null = not known, or the keychain has an older program
 let list = null;                     // the postcards in the keychain, [{ id, crc, seen }], null = not known
 let sent = kept('sent', []);         // what was sent from this phone, newest first: { crcs: [[checksum, time]...], img }
 
@@ -367,11 +406,13 @@ function ask(bytes, kind) {
 }
 const askAbout = () => ask([6], 0x86);
 const askList = () => ask([7], 0x87);
+const askMore = () => ask([9], 0x89);
 function onReply(v) {
   const kind = v.getUint8(0);
   if (kind >= 0x82 && kind <= 0x85) { if (job) job.reply(v); return; }
   if (kind === 0x86 && v.byteLength >= 22) takeAbout(v);
   if (kind === 0x87) takeList(v);
+  if (kind === 0x89 && v.byteLength >= 11) { opt = { savers: v.getUint16(2, true), idle: v.getUint16(4, true), step: v.getUint8(6), dim: v.getUint8(7), tiles: v.getUint16(8, true), home: v.getUint8(10) }; render(); }
   if (kind === 0x88) tell('cardMsg', REASONS[v.getUint8(1)]);
   const w = waiting.get(kind === 0x88 ? 0x87 : kind);
   if (w) w();
@@ -393,7 +434,7 @@ function takeList(v) {
   render();
 }
 function dropped() {
-  cmdChar = stateChar = dataChar = replyChar = null; list = null;
+  cmdChar = stateChar = dataChar = replyChar = null; list = null; opt = null;
   log('връзката прекъсна');
   if (job) job.stop('lost');
   render();
@@ -423,6 +464,7 @@ async function connect(where) {
   if (!cmdChar) return;
   sendTime(); askAbout();
   await askList();
+  await askMore();
   queue('състояние', async () => log('състояние ' + new TextDecoder().decode(await stateChar.readValue())));
 }
 // a change made here: shown at once, then read back from the keychain
@@ -431,6 +473,13 @@ function change(cmd, part) {
   Object.assign(me, part); render();
   send(cmd);
   clearTimeout(later); later = setTimeout(askAbout, 500);
+}
+
+let laterMore = 0;
+function changeMore(cmd, part) {
+  Object.assign(opt, part); render();
+  send(cmd);
+  clearTimeout(laterMore); laterMore = setTimeout(askMore, 500);
 }
 
 // ------------------------------------------------------------------ the page colour and the creature
@@ -492,6 +541,8 @@ function render() {
     $('sleep').value = me.mode; $('sleepNow').textContent = $('sleep').selectedOptions[0]?.text;
     $('style').value = me.style; $('styleNow').textContent = $('style').selectedOptions[0]?.text;
     $('hints').setAttribute('aria-checked', !!me.hints);
+    $('more').hidden = $('shapes').hidden = !opt;
+    if (opt) renderMore();
   }
   $('send').textContent = on ? 'Изпрати' : connecting ? 'Свързвам се' : 'Свържи';
   $('send').disabled = connecting || !radio() || (on && !ready());
@@ -501,6 +552,23 @@ function render() {
   if (screen === 'cards') renderCards();
 }
 
+let drawnShapes = '';
+function renderMore() {
+  if (drawnShapes !== me.rgb) { drawnShapes = me.rgb; all('button', $('shapes')).forEach((b, i) => { b.innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${creature({ ...me, shape: i, acc: 0 }, 'calm', 28, 29, 19)}</svg>`; }); }
+  press($('shapes'), (b) => +b.dataset.v === me.shape);
+  press($('savers'), (b) => !!(opt.savers & 1 << b.dataset.v));
+  press($('tiles'), (b) => !!(opt.tiles & 1 << b.dataset.v));
+  $('photos').setAttribute('aria-checked', !!(opt.savers & PHOTOS));
+  for (const [id, v] of [['homeIs', opt.home], ['idle', opt.idle], ['step', opt.step]]) $(id).value = v;
+  $('homeNow').textContent = $('homeIs').selectedOptions[0]?.text || '';
+  $('idleNow').textContent = $('idle').selectedOptions[0]?.text || opt.idle + ' сек';
+  $('stepNow').textContent = $('step').selectedOptions[0]?.text || opt.step + ' сек';
+  if (!dimming) { $('dim').value = opt.dim; bar($('dim')); $('dimPct').textContent = opt.dim + '%'; }
+  const opened = me.stored > me.unseen;
+  tell('homeNote', opt.home === HOME_PHOTO && !opened ? 'Първо отвори една картичка на ключодържателя' : opt.home ? 'Едно натискане показва създанието' : '');
+  tell('saverNote', !opt.savers ? 'Нищо не е избрано, екранът направо загасва' : me.style ? 'Тези картини се виждат при стил Шарен' : opt.savers & PHOTOS && !opened ? 'Снимките се показват, след като картичката е отворена' : '');
+}
+
 // ------------------------------------------------------------------ moving between screens
 function show(name) {
   if (job && name !== 'make') job.stop('user');
@@ -508,6 +576,7 @@ function show(name) {
   all('.screen').forEach((s) => s.classList.toggle('on', s.id === name));
   scrollTo(0, 0);
   if (name === 'home' || name === 'settings') askAbout();
+  if (name === 'settings') askMore();
   if (name === 'cards') { tab = cmdChar ? 'there' : 'sent'; now = 0; unask(); askList(); }
   if (name !== 'home') tell('homeMsg', '');
   render();
@@ -772,8 +841,10 @@ const REASONS = {
   4: 'Ключодържателят е зает. Опитай пак.',
   5: 'Картичката пристигна повредена. Опитай пак.',
   6: 'Ключодържателят не успя да я запише. Опитай пак.',
-  7: 'Изпращането спря, защото екранът Телефон се затвори.',
+  7: 'Изпращането беше спряно от ключодържателя.',
   8: 'Връзката е слаба. Приближи телефона и опитай пак.',
+  9: 'На ключодържателя се играе. Опитай след играта.',
+  10: 'Първо излюпи яйцето на ключодържателя.',
   user: 'Изпращането е отказано.',
   lost: 'Връзката прекъсна. Свържи се пак и опитай отново.',
   silent: 'Ключодържателят не отговаря. Приближи телефона и опитай пак.',
@@ -964,6 +1035,29 @@ $('bright').addEventListener('change', (e) => { sliding = false; change('B:' + e
 $('sleep').addEventListener('change', (e) => change('P:' + e.target.value, { mode: +e.target.value }));
 $('style').addEventListener('change', (e) => change('S:' + e.target.value, { style: +e.target.value }));
 $('hints').addEventListener('click', () => change('H:' + (me.hints ? 0 : 1), { hints: !me.hints }));
+let dimming = false;
+function toggles(box, names, on) {
+  for (const [v, name] of names) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.v = v; b.textContent = name; b.setAttribute('aria-pressed', false);
+    b.addEventListener('click', () => on(1 << v)); box.appendChild(b);
+  }
+}
+const saverSet = (savers) => changeMore('V:' + savers.toString(16), { savers });
+toggles($('savers'), SAVERS, (bit) => saverSet(opt.savers ^ bit));
+toggles($('tiles'), TILES.map((n, i) => [i, n]).filter(([, n]) => n), (bit) => changeMore('M:' + (opt.tiles ^ bit).toString(16), { tiles: opt.tiles ^ bit }));
+$('photos').addEventListener('click', () => saverSet(opt.savers ^ PHOTOS));
+FORMS.forEach((name, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.v = i; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', false);
+  b.addEventListener('click', () => change('F:' + i, { shape: i })); $('shapes').appendChild(b);
+});
+for (const [v, name] of [[0, 'Създанието'], [HOME_PHOTO, 'Последната снимка'], ...SAVERS.map(([n, s]) => [n + 1, s])]) $('homeIs').add(new Option(name, v));
+$('homeIs').addEventListener('change', (e) => changeMore('E:' + e.target.value, { home: +e.target.value }));
+$('idle').addEventListener('change', (e) => changeMore('I:' + e.target.value, { idle: +e.target.value }));
+$('step').addEventListener('change', (e) => changeMore('J:' + e.target.value, { step: +e.target.value }));
+$('dim').addEventListener('input', (e) => { dimming = true; $('dimPct').textContent = e.target.value + '%'; });
+$('dim').addEventListener('change', (e) => { dimming = false; changeMore('D:' + e.target.value, { dim: +e.target.value }); });
 $('leave').addEventListener('click', () => { if (device?.gatt.connected) device.gatt.disconnect(); });
 
 setInterval(() => { if (!document.hidden && screen === 'home') askAbout(); }, 15000);
