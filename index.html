@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ключодържател</title>
+<style>
+  :root { --ink: #17111F; --lime: #C8FF2E; --card: #241C30; --text: #FFFFFF; --soft: #C9C0DA; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #120E1A; color: var(--text); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 420px; margin: 0 auto; padding: 28px 20px 40px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; font-size: 28px; }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--soft); font-weight: 600; min-height: 24px; }
+  .dot { width: 10px; height: 10px; border-radius: 5px; background: #6B6478; flex: none; }
+  .dot.on { background: var(--lime); }
+  .card { background: var(--card); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .label { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .swatches { display: flex; justify-content: space-between; gap: 8px; }
+  .swatch { width: 46px; height: 46px; border-radius: 23px; border: 0; padding: 0; cursor: pointer; }
+  .swatch.sel { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px #fff; }
+  button.big { height: 56px; border: 0; border-radius: 28px; background: var(--lime); color: var(--ink); font-size: 18px; font-weight: 800; cursor: pointer; }
+  button.ghost { height: 48px; border: 2px solid var(--lime); border-radius: 24px; background: none; color: var(--lime); font-size: 16px; font-weight: 800; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  input[type=range] { width: 100%; height: 44px; accent-color: var(--lime); }
+  #log { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; color: var(--soft); white-space: pre-wrap; min-height: 60px; margin: 0; }
+  .warn { background: #FFB066; color: var(--ink); border-radius: 18px; padding: 14px 16px; font-weight: 600; line-height: 1.4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ключодържател</h1>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Не е свързан</span></div>
+
+  <div class="warn" id="nobt" hidden>Този браузър няма Bluetooth. На компютър ползвай Chrome или Edge. На iPhone ползвай Bluefy или Safari с разширението WebBLE.</div>
+
+  <button class="big" id="connect" type="button">Свържи</button>
+
+  <div class="card">
+    <div class="label">Цвят</div>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <div class="card">
+    <label class="label" for="bright">Яркост</label>
+    <input id="bright" type="range" min="5" max="100" value="80" disabled>
+  </div>
+
+  <button class="ghost" id="time" type="button" disabled>Изпрати часа</button>
+
+  <div class="card">
+    <div class="label">Дневник</div>
+    <pre id="log"></pre>
+  </div>
+</main>
+
+<script>
+// Same names as in the board code (kc_test1.ino)
+const SERVICE = '7b1e0001-5d2f-4c8a-9e3b-6a1f2c4d8e90';
+const CMD     = '7b1e0002-5d2f-4c8a-9e3b-6a1f2c4d8e90';
+const STATE   = '7b1e0003-5d2f-4c8a-9e3b-6a1f2c4d8e90';
+const COLORS  = [['Розово','FF5FB7'],['Лайм','C4F53A'],['Люляк','A888FF'],['Небе','62B8FF'],['Мандарина','FF9A3D'],['Мастило','4A4058']];
+
+// Chrome, Edge and Bluefy give navigator.bluetooth; the WebBLE Safari extension gives navigator.webble
+const bt = navigator.bluetooth || navigator.webble;
+const $ = (id) => document.getElementById(id);
+let device = null, cmdChar = null, stateChar = null, busy = Promise.resolve();
+
+function log(line) {
+  const t = new Date().toLocaleTimeString('bg-BG');
+  $('log').textContent = (t + '  ' + line + '\n' + $('log').textContent).slice(0, 1200);
+}
+
+function setConnected(on) {
+  $('dot').classList.toggle('on', on);
+  $('status').textContent = on ? 'Свързан' : 'Не е свързан';
+  $('connect').textContent = on ? 'Прекъсни' : 'Свържи';
+  $('bright').disabled = !on;
+  $('time').disabled = !on;
+  document.querySelectorAll('.swatch').forEach((b) => { b.disabled = !on; });
+}
+
+// one command at a time, so two quick taps do not collide
+function send(text) {
+  busy = busy.then(async () => {
+    if (!cmdChar) return;
+    const data = new TextEncoder().encode(text);
+    if (cmdChar.writeValueWithResponse) await cmdChar.writeValueWithResponse(data);
+    else await cmdChar.writeValue(data);
+    log('изпратено: ' + text);
+  }).catch((e) => log('грешка: ' + e.message));
+  return busy;
+}
+
+async function readState() {
+  try {
+    const v = await stateChar.readValue();
+    log('състояние: ' + new TextDecoder().decode(v));
+  } catch (e) { log('грешка при четене: ' + e.message); }
+}
+
+function sendTime() {
+  const epoch = Math.floor(Date.now() / 1000);
+  const tzMinutes = -new Date().getTimezoneOffset();
+  return send('T:' + epoch + ',' + tzMinutes);
+}
+
+async function connect() {
+  try {
+    log('търся ключодържателя…');
+    device = await bt.requestDevice({ filters: [{ services: [SERVICE] }] });
+    device.addEventListener('gattserverdisconnected', () => { cmdChar = null; setConnected(false); log('връзката прекъсна'); });
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE);
+    cmdChar = await service.getCharacteristic(CMD);
+    stateChar = await service.getCharacteristic(STATE);
+    setConnected(true);
+    log('свързан с ' + (device.name || 'устройството'));
+    await sendTime();
+    await readState();
+  } catch (e) {
+    log('не се свърза: ' + e.message);
+    setConnected(false);
+  }
+}
+
+$('connect').addEventListener('click', () => {
+  if (device && device.gatt && device.gatt.connected) device.gatt.disconnect();
+  else connect();
+});
+$('time').addEventListener('click', sendTime);
+$('bright').addEventListener('change', (e) => send('B:' + e.target.value));
+
+COLORS.forEach(([name, hex], i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch' + (i === 0 ? ' sel' : '');
+  b.style.background = '#' + hex;
+  b.setAttribute('aria-label', name);
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.swatch').forEach((x) => x.classList.remove('sel'));
+    b.classList.add('sel');
+    send('C:' + hex);
+  });
+  $('swatches').appendChild(b);
+});
+
+setConnected(false);
+if (!bt) { $('nobt').hidden = false; $('connect').disabled = true; }
+</script>
+</body>
+</html>
